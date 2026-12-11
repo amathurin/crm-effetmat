@@ -150,3 +150,16 @@
 .pt-steps .is-done b { background: var(--pt-mint); color: var(--pt-green); }
 .pt-steps .is-current { color: var(--pt-green); font-weight: 700; }
 .pt-steps .is-current b { background: var(--pt-green); color: var(--pt-yellow); }
+
+/* Page d'accès à l'espace client */
+.pt-access { padding-block: 48px 72px; }
+.pt-access > * { max-width: 640px; }
+.pt-access-form { display: flex; flex-direction: column; gap: 10px; margin: 24px 0; }
+.pt-access-form label { font-weight: 700; color: var(--pt-green); }
+.pt-access-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.pt-access-row input { flex: 1 1 260px; min-width: 0; padding: 13px 14px; font: inherit; font-size: 16px; border: 2px solid var(--pt-green); border-radius: 0; background: #fff; color: var(--pt-ink); }
+.pt-access-row input:focus { outline: 3px solid var(--pt-yellow); outline-offset: 0; }
+.pt-access-done { margin: 24px 0; padding: 22px 24px; background: var(--pt-mint); border-left: 6px solid var(--pt-yellow); }
+.pt-access-done h2 { margin: 0 0 6px; color: var(--pt-green); font-size: 20px; }
+.pt-access-done p { margin: 0; }
+.pt-access-help { font-size: 14px; color: #555; }

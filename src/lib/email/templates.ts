@@ -299,3 +299,30 @@ export function deliveryEmail(p: {
   const text = [p.message, "", `Récupérer mes fichiers : ${p.url}`, p.summary].join("\n");
   return { subject, html, text };
 }
+
+export function clientPortalLinkEmail(p: {
+  clientName: string;
+  url: string;
+  businessName: string;
+}): Email {
+  const first = p.clientName.split(/\s+/)[0] || p.clientName;
+  const subject = "Votre accès à votre espace client";
+  const body = `<p style="font-size:14px;line-height:1.6;margin:0 0 14px;">Bonjour ${esc(first)},</p>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 14px;">Voici votre lien personnel vers votre espace client. Vous y retrouverez toutes vos inscriptions et vos fichiers (photos, vidéos, plans).</p>
+    <p style="margin:22px 0 10px;"><a href="${esc(p.url)}" style="display:inline-block;background:#004438;color:#ffffff;text-decoration:none;padding:14px 22px;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;">Ouvrir mon espace client</a></p>
+    <p style="font-size:12px;color:#667085;margin:0 0 4px;">Conservez ce courriel : ce lien est personnel et vous donne accès à vos archives en tout temps.</p>
+    <p style="font-size:12px;color:#667085;margin:0;">Lien direct : <a href="${esc(p.url)}" style="color:#004438;">${esc(p.url)}</a></p>`;
+  const html = layout("Votre espace client", body).replace(
+    "Ce courriel a été envoyé automatiquement par le système de réservation.",
+    esc(`Vous recevez ce courriel parce qu'une demande d'accès a été faite avec votre adresse. ${p.businessName || "effetmat"}`),
+  );
+  const text = [
+    `Bonjour ${first},`,
+    "",
+    "Voici votre lien personnel vers votre espace client (toutes vos inscriptions et vos fichiers) :",
+    p.url,
+    "",
+    "Conservez ce courriel : ce lien vous donne accès à vos archives en tout temps.",
+  ].join("\n");
+  return { subject, html, text };
+}
