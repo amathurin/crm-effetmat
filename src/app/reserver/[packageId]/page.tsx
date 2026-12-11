@@ -9,6 +9,7 @@ import { mediaTypeLabel } from "@/lib/labels";
 import { formatCents } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
+import { BookingSteps } from "../steps";
 import { BookingFlow } from "./booking-flow";
 
 export default async function ReserverPackagePage({
@@ -86,6 +87,8 @@ export default async function ReserverPackagePage({
 
 function AddressStep() {
   return (
+    <>
+    <BookingSteps current={2} />
     <Card>
       <CardContent className="flex flex-col gap-4 py-6">
         <div className="flex items-start gap-3">
@@ -114,6 +117,7 @@ function AddressStep() {
         </form>
       </CardContent>
     </Card>
+    </>
   );
 }
 

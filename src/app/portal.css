@@ -114,3 +114,39 @@
 .pt-card-body { padding: 18px 20px 22px; display: grid; gap: 4px; }
 .pt-card-body b { font-size: 18px; font-weight: 800; color: var(--pt-green); }
 .pt-card-body span { font-size: 13px; color: var(--pt-muted); }
+
+/* ---------- réservation (/reserver) ----------
+   Les composants du CRM utilisent les jetons Tailwind (--color-*) : on les fixe
+   ici aux couleurs effetmat, en clair, quel que soit le thème de l'appareil. */
+.pt {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f5f6f7;
+  --color-border: #dbe5e0;
+  --color-text: #222222;
+  --color-text-muted: #56665f;
+  --color-primary: #004438;
+  --color-primary-hover: #00332a;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #ece83a;
+  --color-accent-foreground: #004438;
+  --color-mint: #cedfd7;
+  --color-success: #04624f;
+  --color-success-bg: #dcefe7;
+  --color-danger: #b42318;
+  --color-danger-bg: #fbe6e4;
+  --radius-card: 18px;
+}
+.pt-hero-compact .pt-wrap { padding-block: 40px 36px; }
+.pt-hero-compact h1 { font-size: clamp(28px, 4vw, 46px); margin-bottom: 10px; }
+.pt-hero-compact .pt-wave { width: 120px; height: auto; margin: -44px 0 -40px -14px; }
+.pt-booking { max-width: 760px; padding-block: 36px 8px; }
+.pt-booking h1 { font-size: 24px; font-weight: 800; }
+.pt-booking button[type="submit"], .pt-booking a[data-slot="cta"] { border-radius: 0; }
+
+.pt-steps { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; margin: 0 0 28px; padding: 0; font-size: 13px; color: var(--pt-muted); }
+.pt-steps li { display: flex; align-items: center; gap: 8px; }
+.pt-steps b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--pt-grey); color: var(--pt-muted); font-size: 12px; font-weight: 800; }
+.pt-steps .is-done b { background: var(--pt-mint); color: var(--pt-green); }
+.pt-steps .is-current { color: var(--pt-green); font-weight: 700; }
+.pt-steps .is-current b { background: var(--pt-green); color: var(--pt-yellow); }

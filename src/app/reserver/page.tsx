@@ -5,6 +5,7 @@ import { mediaTypeLabel } from "@/lib/labels";
 import { formatCents } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
+import { BookingSteps } from "./steps";
 
 export default async function ReserverPage() {
   const settings = await getSettings();
@@ -28,7 +29,8 @@ export default async function ReserverPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-semibold text-text">Réserver une séance</h1>
+        <BookingSteps current={1} />
+        <h1 className="text-text">Choisissez votre prestation</h1>
         {settings.bookingIntroText ? (
           <p className="mt-2 whitespace-pre-wrap text-sm text-text-muted">
             {settings.bookingIntroText}

@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import type { DaySlots } from "@/lib/availability";
 import { EMPTY_FORM_STATE, type FormState } from "@/lib/form";
 import { createPublicBooking } from "../actions";
+import { BookingSteps } from "../steps";
 
 type SelectedSlot = { start: string; dayLabel: string; timeLabel: string };
 
@@ -56,6 +57,7 @@ export function BookingFlow({
   if (!selected) {
     return (
       <div className="flex flex-col gap-5">
+        <BookingSteps current={3} />
         <p className="text-sm text-text-muted">
           Séance de {durationMin} minutes. Choisissez un créneau :
         </p>
@@ -100,6 +102,7 @@ export function BookingFlow({
 
   return (
     <div className="flex flex-col gap-4">
+      <BookingSteps current={4} />
       <button
         type="button"
         onClick={() => setSelected(null)}
