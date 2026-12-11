@@ -1,8 +1,8 @@
 import "server-only";
 import { Resend } from "resend";
 
-const apiKey = process.env.RESEND_API_KEY;
-const from = process.env.EMAIL_FROM ?? "CRM Studio <onboarding@resend.dev>";
+const apiKey = process.env.RESEND_API_KEY?.trim();
+const from = process.env.EMAIL_FROM?.trim() || "CRM Studio <onboarding@resend.dev>";
 const resend = apiKey ? new Resend(apiKey) : null;
 
 export type EmailAttachment = { filename: string; content: string };

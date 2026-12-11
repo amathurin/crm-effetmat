@@ -12,11 +12,14 @@ import { AwsClient } from "aws4fetch";
  *   /api/stockage avec des URL signées (HMAC) au même format d'usage.
  */
 
+// Valeurs nettoyées : un retour à la ligne collé avec une clé casse la signature.
+const env = (name: string) => process.env[name]?.trim() || undefined;
+
 const R2 = {
-  accountId: process.env.R2_ACCOUNT_ID,
-  accessKeyId: process.env.R2_ACCESS_KEY_ID,
-  secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
-  bucket: process.env.R2_BUCKET,
+  accountId: env("R2_ACCOUNT_ID"),
+  accessKeyId: env("R2_ACCESS_KEY_ID"),
+  secretAccessKey: env("R2_SECRET_ACCESS_KEY"),
+  bucket: env("R2_BUCKET"),
 };
 
 export const storageDriver: "r2" | "local" =
