@@ -148,13 +148,19 @@ export async function deleteException(formData: FormData): Promise<void> {
 }
 
 export async function saveGoogleCalendarsAction(
+  _prev: FormState,
   formData: FormData,
-): Promise<void> {
+): Promise<FormState> {
   await requireUser();
   const work = str(formData, "workCalendarId");
   const busy = formData.getAll("busyCalendarIds").map(String).filter(Boolean);
-  await setGoogleCalendars(work, busy);
+  try {
+    await setGoogleCalendars(work, busy);
+  } catch {
+    return { error: "Impossible d'enregistrer les agendas. Réessayez." };
+  }
   revalidateSettings();
+  return { ok: true };
 }
 
 export async function disconnectGoogleAction(): Promise<void> {

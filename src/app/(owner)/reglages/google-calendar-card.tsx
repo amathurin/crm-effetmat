@@ -2,7 +2,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { googleConnected, googleEnabled, listCalendars } from "@/lib/google";
 import { getSettings } from "@/lib/settings";
-import { disconnectGoogleAction, saveGoogleCalendarsAction } from "./actions";
+import { disconnectGoogleAction } from "./actions";
+import { GoogleCalendarsForm } from "./google-calendars-form";
 
 export async function GoogleCalendarCard({ notice }: { notice?: string }) {
   const enabled = googleEnabled();
@@ -65,66 +66,11 @@ export async function GoogleCalendarCard({ notice }: { notice?: string }) {
           </>
         ) : (
           <>
-            <form
-              action={saveGoogleCalendarsAction}
-              className="flex flex-col gap-3"
-            >
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="workCalendarId"
-                  className="text-sm font-medium text-text"
-                >
-                  Agenda où créer les séances
-                </label>
-                <select
-                  id="workCalendarId"
-                  name="workCalendarId"
-                  defaultValue={settings.googleCalendarId ?? ""}
-                  className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm"
-                >
-                  <option value="">Agenda principal</option>
-                  {calendars.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.summary}
-                      {c.primary ? " (principal)" : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <p className="text-sm font-medium text-text">
-                  Agendas à considérer comme « occupé »
-                </p>
-                <p className="text-xs text-text-muted">
-                  Les créneaux en conflit avec un événement de ces agendas ne
-                  seront pas proposés aux clients.
-                </p>
-                <div className="flex flex-col gap-1.5 pt-1">
-                  {calendars.map((c) => (
-                    <label
-                      key={c.id}
-                      className="flex items-center gap-2 text-sm text-text"
-                    >
-                      <input
-                        type="checkbox"
-                        name="busyCalendarIds"
-                        value={c.id}
-                        defaultChecked={settings.googleBusyCalendarIds.includes(
-                          c.id,
-                        )}
-                        className="size-4 accent-[var(--color-primary)]"
-                      />
-                      {c.summary}
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <Button type="submit" size="sm" className="self-start">
-                Enregistrer les agendas
-              </Button>
-            </form>
+            <GoogleCalendarsForm
+              calendars={calendars}
+              workCalendarId={settings.googleCalendarId ?? ""}
+              busyCalendarIds={settings.googleBusyCalendarIds}
+            />
 
             <form
               action={disconnectGoogleAction}
