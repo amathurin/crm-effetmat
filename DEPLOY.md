@@ -132,7 +132,7 @@ R2 : 10 Go gratuits, puis environ 0,015 $ US/Go par mois ; les téléchargements
    ```json
    [
      {
-       "AllowedOrigins": ["https://crm-effetmat.vercel.app", "http://localhost:3000"],
+       "AllowedOrigins": ["https://app.effetmat.com", "https://crm-effetmat.vercel.app", "http://localhost:3000"],
        "AllowedMethods": ["GET", "PUT", "HEAD"],
        "AllowedHeaders": ["content-type", "range"],
        "ExposeHeaders": ["ETag", "Content-Length", "Content-Range"],
@@ -140,7 +140,6 @@ R2 : 10 Go gratuits, puis environ 0,015 $ US/Go par mois ; les téléchargements
      }
    ]
    ```
-   Ajouter le domaine final (ex. `https://app.effetmat.com`) quand il sera branché.
 3. R2 → **Manage API tokens** → *Create API token* : permission **Object Read & Write**, limité à ce compartiment.
    Noter l'*Access Key ID*, le *Secret Access Key* et l'*Account ID*.
 4. Vercel → Settings → Environment Variables : `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
