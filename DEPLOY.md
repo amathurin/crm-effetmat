@@ -122,6 +122,32 @@ Sans `RESEND_API_KEY`, les emails sont seulement journalisés (utile en pré-pro
 
 ---
 
+## 6. Livraisons — Cloudflare R2 (stockage des photos et vidéos)
+
+Les fichiers livrés aux clients vont directement du navigateur vers R2 (jamais par Vercel).
+R2 : 10 Go gratuits, puis environ 0,015 $ US/Go par mois ; les téléchargements par les clients sont gratuits.
+
+1. Cloudflare → **R2** → *Create bucket* : `effetmat-livraisons` (emplacement automatique). Laisser le compartiment **privé**.
+2. Onglet **Settings** du compartiment → **CORS policy** → coller :
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://crm-effetmat.vercel.app", "http://localhost:3000"],
+       "AllowedMethods": ["GET", "PUT", "HEAD"],
+       "AllowedHeaders": ["content-type", "range"],
+       "ExposeHeaders": ["ETag", "Content-Length", "Content-Range"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+   Ajouter le domaine final (ex. `https://app.effetmat.com`) quand il sera branché.
+3. R2 → **Manage API tokens** → *Create API token* : permission **Object Read & Write**, limité à ce compartiment.
+   Noter l'*Access Key ID*, le *Secret Access Key* et l'*Account ID*.
+4. Vercel → Settings → Environment Variables : `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
+   `R2_BUCKET=effetmat-livraisons`, puis redéployer.
+5. Vérifier : CRM → Livraisons → créer une livraison test → déposer 2 photos → « Voir comme le client » →
+   « Tout télécharger ». Supprimer ensuite la livraison test.
+
 ## Dépannage
 
 - **Toutes les pages « base de données » renvoient 500 alors que le build a

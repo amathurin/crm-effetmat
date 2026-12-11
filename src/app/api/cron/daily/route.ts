@@ -5,12 +5,13 @@ import { sendEmail } from "@/lib/email/send";
 import { dunOverdueInvoices } from "@/lib/invoice";
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
+import { deleteObjects } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Tâches quotidiennes : rappels de séances (24–48 h avant) et relances des
- * factures échues. À déclencher une fois par jour (Vercel Cron — vercel.json).
+ * Tâches quotidiennes : rappels de séances (24–48 h avant), relances des
+ * factures échues et nettoyage des envois de fichiers interrompus. À déclencher une fois par jour (Vercel Cron — vercel.json).
  */
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -67,8 +68,18 @@ export async function GET(req: NextRequest) {
   // --- Relances de factures --------------------------------------------
   const invoicesDunned = await dunOverdueInvoices();
 
+  // --- Envois de fichiers interrompus (onglet fermé en cours d'envoi) -----
+  const stale = await prisma.deliveryFile.findMany({
+    where: { status: "UPLOADING", createdAt: { lt: new Date(now - 24 * 3_600_000) } },
+  });
+  if (stale.length) {
+    await deleteObjects(stale.flatMap((f) => [f.key, f.thumbKey, f.webKey].filter((k): k is string => !!k)));
+    await prisma.deliveryFile.deleteMany({ where: { id: { in: stale.map((f) => f.id) } } });
+  }
+
   return Response.json({
     reminders: { processed: bookings.length, sent: remindersSent },
     invoices: { dunned: invoicesDunned },
+    uploads: { cleaned: stale.length },
   });
 }

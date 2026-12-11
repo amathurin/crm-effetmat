@@ -1,0 +1,116 @@
+/* Portail client effetmat (livraisons + espace client).
+   Look unique, indépendant du thème clair/sombre du CRM : Montserrat, vert #004438,
+   menthe #cedfd7, jaune #ece83a, photos arrondies, boutons carrés en majuscules. */
+.pt {
+  --pt-green: #004438;
+  --pt-mint: #cedfd7;
+  --pt-yellow: #ece83a;
+  --pt-grey: #f5f6f7;
+  --pt-ink: #222222;
+  --pt-muted: #56665f;
+  color-scheme: light;
+  min-height: 100vh;
+  background: #ffffff;
+  color: var(--pt-ink);
+  font-family: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+.pt h1, .pt h2, .pt h3 { font-family: inherit; color: var(--pt-green); letter-spacing: 0; }
+.pt a { color: inherit; }
+.pt :focus-visible { outline: 3px solid var(--pt-yellow); outline-offset: 2px; }
+.pt-wrap { max-width: 1240px; margin-inline: auto; padding-inline: 20px; }
+@media (min-width: 768px) { .pt-wrap { padding-inline: 40px; } }
+
+/* barre du haut */
+.pt-bar { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid #e4ebe7; }
+.pt-bar .pt-wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 12px; }
+.pt-bar img { height: 30px; width: auto; }
+
+/* boutons */
+.pt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 18px; border: 0; border-radius: 0;
+  font: 600 12px/1 inherit; font-family: inherit; letter-spacing: 2px; text-transform: uppercase; text-decoration: none; cursor: pointer;
+  background: var(--pt-green); color: #fff; transition: background-color .2s, color .2s; white-space: nowrap; }
+.pt-btn:hover { background: var(--pt-yellow); color: var(--pt-green); }
+.pt-btn[disabled] { opacity: .6; cursor: progress; }
+.pt-btn-light { background: #fff; color: var(--pt-green); box-shadow: inset 0 0 0 2px var(--pt-green); }
+.pt-btn-yellow { background: var(--pt-yellow); color: var(--pt-green); }
+.pt-btn-yellow:hover { background: #fff; }
+.pt-btn svg { width: 15px; height: 15px; }
+
+/* couverture */
+.pt-hero { position: relative; min-height: min(78vh, 720px); display: flex; align-items: flex-end; background: var(--pt-green); overflow: hidden; }
+.pt-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pt-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,20,16,0) 40%, rgba(0,20,16,.78) 100%); }
+.pt-hero .pt-wrap { position: relative; z-index: 1; width: 100%; padding-block: 48px; color: #fff; }
+.pt-hero h1 { color: #fff; font-size: clamp(30px, 5.4vw, 68px); font-weight: 800; line-height: 1.02; margin: 0 0 14px; max-width: 18ch; text-wrap: balance; }
+.pt-hero-plain { min-height: 0; background: var(--pt-mint); }
+.pt-hero-plain::after { display: none; }
+.pt-hero-plain .pt-wrap { color: var(--pt-ink); padding-block: 56px; }
+.pt-hero-plain h1 { color: var(--pt-green); }
+.pt-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; font-style: italic; text-transform: uppercase; letter-spacing: 3px; opacity: .92; }
+
+/* sommaire des sections */
+.pt-toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-block: 40px 8px; }
+.pt-toc a { display: grid; gap: 4px; padding: 18px 20px; border-radius: 18px; background: var(--pt-grey); text-decoration: none; transition: background-color .2s; }
+.pt-toc a:hover { background: var(--pt-mint); }
+.pt-toc b { font-size: 20px; font-weight: 800; color: var(--pt-green); }
+.pt-toc span { font-size: 13px; color: var(--pt-muted); }
+
+/* sections */
+.pt-section { padding-block: 48px 8px; scroll-margin-top: 70px; }
+.pt-section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+.pt-section-head h2 { font-size: clamp(26px, 3vw, 38px); font-weight: 800; margin: 0; }
+.pt-section-head p { margin: 4px 0 0; font-size: 14px; color: var(--pt-muted); }
+.pt-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.pt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 900px) { .pt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .pt-grid { grid-template-columns: 1fr; } }
+.pt-tile { position: relative; display: block; padding: 0; border: 0; border-radius: 16px; overflow: hidden; aspect-ratio: 3 / 2; background: var(--pt-grey); cursor: zoom-in; }
+.pt-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.pt-tile:hover img { transform: scale(1.04); }
+.pt-tile-file { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--pt-green); text-decoration: none; cursor: pointer; padding: 16px; text-align: center; font-size: 13px; }
+.pt-tile-file svg { width: 34px; height: 34px; }
+.pt-tile-plan { aspect-ratio: 4 / 3; background: #fff; box-shadow: inset 0 0 0 1px #e4ebe7; }
+.pt-tile-plan img { object-fit: contain; padding: 10px; }
+.pt-video { width: 100%; border-radius: 18px; background: #000; box-shadow: 14px 14px 0 var(--pt-yellow); max-height: 76vh; }
+.pt-video-row { display: grid; gap: 12px; }
+.pt-video-row + .pt-video-row { margin-top: 36px; }
+.pt-caption { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--pt-muted); }
+
+/* progression ZIP */
+.pt-progress { margin-top: 12px; padding: 12px 14px; background: var(--pt-grey); font-size: 13px; }
+.pt-progress div { height: 6px; margin-top: 8px; background: #dde5e1; }
+.pt-progress i { display: block; height: 100%; background: var(--pt-green); transition: width .2s; }
+.pt-error { margin-top: 12px; padding: 12px 14px; background: #fdecea; color: #8a1c10; font-size: 13px; }
+
+/* visionneuse */
+.pt-lb { position: fixed; inset: 0; z-index: 100; display: grid; grid-template-rows: auto 1fr auto; background: rgba(6, 18, 15, .96); color: #fff; }
+.pt-lb-top, .pt-lb-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; font-size: 13px; }
+.pt-lb-stage { position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0 56px; }
+.pt-lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
+.pt-lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; display: grid; place-items: center; }
+.pt-lb-nav:hover { background: var(--pt-yellow); color: var(--pt-green); }
+.pt-lb-prev { left: 8px; } .pt-lb-next { right: 8px; }
+.pt-lb-close { background: transparent; border: 0; color: #fff; cursor: pointer; padding: 8px; }
+.pt-lb .pt-btn-light { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5); }
+@media (max-width: 600px) { .pt-lb-stage { padding: 0 8px; } .pt-lb-nav { top: auto; bottom: 8px; transform: none; } }
+
+/* aide + pied */
+.pt-help { margin-block: 56px 0; padding: 36px; border-radius: 24px; background: var(--pt-mint); display: grid; gap: 10px; }
+.pt-help h2 { margin: 0; font-size: 24px; font-weight: 800; }
+.pt-help p { margin: 0; max-width: 64ch; }
+.pt-foot { margin-top: 56px; padding-block: 28px; background: var(--pt-green); color: var(--pt-mint); font-size: 13px; }
+.pt-foot .pt-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+.pt-foot a { color: var(--pt-mint); }
+
+/* espace client : cartes d'inscriptions */
+.pt-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; margin-top: 40px; }
+.pt-card { display: grid; text-decoration: none; border-radius: 20px; overflow: hidden; background: var(--pt-grey); transition: transform .3s; }
+.pt-card:hover { transform: translateY(-4px); }
+.pt-card-img { aspect-ratio: 3 / 2; background: var(--pt-mint); }
+.pt-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pt-card-body { padding: 18px 20px 22px; display: grid; gap: 4px; }
+.pt-card-body b { font-size: 18px; font-weight: 800; color: var(--pt-green); }
+.pt-card-body span { font-size: 13px; color: var(--pt-muted); }

@@ -1,6 +1,8 @@
 import type {
   BookingSource,
   BookingStatus,
+  DeliveryCategory,
+  DeliveryStatus,
   InvoiceStatus,
   MediaType,
 } from "@prisma/client";
@@ -46,4 +48,21 @@ export const invoiceStatusTone: Record<InvoiceStatus, Tone> = {
   PAID: "success",
   OVERDUE: "danger",
   VOID: "neutral",
+};
+
+export const deliveryStatusLabel: Record<DeliveryStatus, string> = {
+  DRAFT: "Brouillon",
+  PUBLISHED: "Publiée",
+};
+
+export const deliveryStatusTone: Record<DeliveryStatus, Tone> = {
+  DRAFT: "warning",
+  PUBLISHED: "success",
+};
+
+export const deliveryCategoryLabel: Record<DeliveryCategory, string> = {
+  PHOTOS: "Photos",
+  VIDEO: "Vidéo",
+  PLAN: "Plan 2D",
+  OTHER: "Autres fichiers",
 };

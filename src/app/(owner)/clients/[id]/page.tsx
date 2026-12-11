@@ -6,10 +6,13 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, PageHeader } from "@/components/ui/page-header";
 import { formatDateShort, formatTimeRange } from "@/lib/datetime";
-import { bookingStatusLabel, bookingStatusTone } from "@/lib/labels";
+import { clientPortalUrl } from "@/lib/delivery";
+import { bookingStatusLabel, bookingStatusTone, deliveryStatusLabel, deliveryStatusTone } from "@/lib/labels";
 import { prisma } from "@/lib/prisma";
 import { getTimezone } from "@/lib/settings";
 import { setClientArchived } from "../actions";
+import { enableClientPortal } from "../../livraisons/actions";
+import { CopyLinkButton } from "../../livraisons/[id]/email-composer";
 
 export default async function ClientDetailPage({
   params,
@@ -24,6 +27,10 @@ export default async function ClientDetailPage({
         bookings: {
           orderBy: { startAt: "desc" },
           include: { package: true },
+        },
+        deliveries: {
+          orderBy: { createdAt: "desc" },
+          include: { _count: { select: { files: { where: { status: "READY" } } } } },
         },
       },
     }),
@@ -137,6 +144,52 @@ export default async function ClientDetailPage({
           </CardContent>
         </Card>
       </div>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>Livraisons ({client.deliveries.length})</CardTitle>
+          <Link href={`/livraisons/nouveau?clientId=${client.id}`} className={buttonVariants({ variant: "secondary", size: "sm" })}>
+            Nouvelle livraison
+          </Link>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-muted px-4 py-3">
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-text">Espace client</p>
+              <p className="text-xs text-text-muted">
+                {client.portalToken
+                  ? "Une seule adresse où ce client retrouve toutes ses inscriptions publiées."
+                  : "Donne à ce client une adresse unique qui regroupe toutes ses inscriptions."}
+              </p>
+            </div>
+            {client.portalToken ? (
+              <CopyLinkButton url={clientPortalUrl(client.portalToken)} />
+            ) : (
+              <form action={enableClientPortal}>
+                <input type="hidden" name="clientId" value={client.id} />
+                <Button type="submit" size="sm">Activer l&apos;espace client</Button>
+              </form>
+            )}
+          </div>
+          {client.deliveries.length ? (
+            <ul className="divide-y divide-border rounded-lg border border-border">
+              {client.deliveries.map((d) => (
+                <li key={d.id}>
+                  <Link href={`/livraisons/${d.id}`} className="flex items-center justify-between gap-2 px-4 py-3 hover:bg-surface-muted">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-text">{d.title}</p>
+                      <p className="text-xs text-text-muted">
+                        {formatDateShort(d.createdAt, tz)} · {d._count.files} fichier(s)
+                      </p>
+                    </div>
+                    <Badge tone={deliveryStatusTone[d.status]}>{deliveryStatusLabel[d.status]}</Badge>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </CardContent>
+      </Card>
     </>
   );
 }

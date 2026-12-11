@@ -10,6 +10,8 @@ import {
   bookingSourceLabel,
   bookingStatusLabel,
   bookingStatusTone,
+  deliveryStatusLabel,
+  deliveryStatusTone,
   invoiceStatusLabel,
   invoiceStatusTone,
 } from "@/lib/labels";
@@ -18,6 +20,7 @@ import { prisma } from "@/lib/prisma";
 import { getTimezone } from "@/lib/settings";
 import type { BookingStatus } from "@prisma/client";
 import { createInvoiceAction } from "../../factures/actions";
+import { createDeliveryFromBooking } from "../../livraisons/actions";
 import { setBookingStatus } from "../actions";
 import { DeleteBookingButton } from "../delete-booking-button";
 
@@ -37,7 +40,7 @@ export default async function BookingDetailPage({
   const [booking, tz] = await Promise.all([
     prisma.booking.findUnique({
       where: { id },
-      include: { client: true, package: true, invoice: true },
+      include: { client: true, package: true, invoice: true, delivery: { include: { _count: { select: { files: { where: { status: "READY" } } } } } } },
     }),
     getTimezone(),
   ]);
@@ -104,6 +107,32 @@ export default async function BookingDetailPage({
         </Card>
 
         <div className="flex flex-col gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Livraison des fichiers</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2">
+              {booking.delivery ? (
+                <Link
+                  href={`/livraisons/${booking.delivery.id}`}
+                  className="flex items-center justify-between gap-2 rounded-lg bg-surface-muted px-3 py-2 text-sm hover:bg-border/40"
+                >
+                  <span className="font-medium">{booking.delivery._count.files} fichier(s)</span>
+                  <Badge tone={deliveryStatusTone[booking.delivery.status]}>
+                    {deliveryStatusLabel[booking.delivery.status]}
+                  </Badge>
+                </Link>
+              ) : (
+                <form action={createDeliveryFromBooking}>
+                  <input type="hidden" name="bookingId" value={booking.id} />
+                  <Button type="submit" size="sm" variant="secondary" className="w-full justify-start">
+                    Créer la livraison
+                  </Button>
+                </form>
+              )}
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader>
               <CardTitle>Facturation</CardTitle>

@@ -16,6 +16,7 @@ export const config = {
     "/forfaits/:path*",
     "/agenda/:path*",
     "/factures/:path*",
+    "/livraisons/:path*",
     "/reglages/:path*",
   ],
 };

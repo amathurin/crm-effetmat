@@ -261,3 +261,41 @@ export function ownerBookingNotificationEmail(p: {
 
   return { subject, html, text };
 }
+
+/** Message par défaut proposé dans le compositeur (modifiable avant l'envoi). */
+export function defaultDeliveryMessage(p: { clientName: string; address: string; signature: string }): string {
+  const first = p.clientName.split(/\s+/)[0] || p.clientName;
+  return [
+    `Bonjour ${first},`,
+    "",
+    `Les photos de l'inscription au ${p.address} sont prêtes! Vous pouvez les consulter et les télécharger avec le lien ci-dessous.`,
+    "",
+    "Les photos sont offertes en haute résolution et en version web, prête pour Centris.",
+    "",
+    "Merci de votre confiance,",
+    p.signature,
+  ].join("\n");
+}
+
+export function deliveryEmail(p: {
+  address: string;
+  message: string;
+  url: string;
+  summary: string;
+  businessName: string;
+}): Email {
+  const subject = `Vos fichiers sont prêts — ${p.address}`;
+  const paragraphs = p.message
+    .split(/\n{2,}/)
+    .map((para) => `<p style="font-size:14px;line-height:1.6;margin:0 0 14px;">${esc(para).replace(/\n/g, "<br>")}</p>`)
+    .join("");
+  const button = `<p style="margin:22px 0 10px;"><a href="${esc(p.url)}" style="display:inline-block;background:#004438;color:#ffffff;text-decoration:none;padding:14px 22px;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;">Récupérer mes fichiers</a></p>
+    <p style="font-size:12px;color:#667085;margin:0 0 4px;">${esc(p.summary)}</p>
+    <p style="font-size:12px;color:#667085;margin:0;">Lien direct : <a href="${esc(p.url)}" style="color:#004438;">${esc(p.url)}</a></p>`;
+  const html = layout(p.address, paragraphs + button).replace(
+    "Ce courriel a été envoyé automatiquement par le système de réservation.",
+    esc(p.businessName ? `${p.businessName} · Photo et vidéo immobilière` : "Photo et vidéo immobilière"),
+  );
+  const text = [p.message, "", `Récupérer mes fichiers : ${p.url}`, p.summary].join("\n");
+  return { subject, html, text };
+}

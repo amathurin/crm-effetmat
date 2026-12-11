@@ -42,3 +42,6 @@ next-env.d.ts
 
 # base de données locale (embedded-postgres)
 /.pgdata
+
+# stockage local des livraisons (développement, sans R2)
+/.stockage
