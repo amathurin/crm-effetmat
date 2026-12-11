@@ -10,23 +10,24 @@ const SCOPES = [
   "https://www.googleapis.com/auth/userinfo.email",
 ];
 
+// Valeurs nettoyées : un espace ou retour à la ligne collé avec un secret le rend invalide.
+const env = (name: string) => process.env[name]?.trim() || undefined;
+
 function redirectUri(): string {
   return (
-    process.env.GOOGLE_OAUTH_REDIRECT_URI ??
-    `${process.env.APP_URL ?? "http://localhost:3000"}/api/google/oauth/callback`
+    env("GOOGLE_OAUTH_REDIRECT_URI") ??
+    `${env("APP_URL") ?? "http://localhost:3000"}/api/google/oauth/callback`
   );
 }
 
 export function googleEnabled(): boolean {
-  return Boolean(
-    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
-  );
+  return Boolean(env("GOOGLE_CLIENT_ID") && env("GOOGLE_CLIENT_SECRET"));
 }
 
 function oauthClient() {
   return new google.auth.OAuth2(
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_CLIENT_SECRET,
+    env("GOOGLE_CLIENT_ID"),
+    env("GOOGLE_CLIENT_SECRET"),
     redirectUri(),
   );
 }

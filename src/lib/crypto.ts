@@ -6,7 +6,7 @@ import {
 } from "node:crypto";
 
 function key(): Buffer | null {
-  const raw = process.env.GOOGLE_TOKEN_ENC_KEY;
+  const raw = process.env.GOOGLE_TOKEN_ENC_KEY?.trim();
   if (!raw) return null;
   const buf = Buffer.from(raw, "base64");
   return buf.length === 32 ? buf : null;
