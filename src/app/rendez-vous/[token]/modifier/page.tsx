@@ -21,7 +21,7 @@ export default async function ReschedulePage({ params }: { params: Promise<{ tok
   const { days } = await getAvailability({
     durationMin,
     bufferMin: booking.package?.bufferMin ?? settings.bufferAfterMin,
-    propertyAddress: booking.propertyAddress,
+    propertyAddress: booking.package?.isOnline ? null : booking.propertyAddress,
     excludeBookingId: booking.id,
   });
 
@@ -54,6 +54,7 @@ export default async function ReschedulePage({ params }: { params: Promise<{ tok
               color={booking.package?.color}
               durationMin={durationMin}
               address={booking.propertyAddress}
+              online={Boolean(booking.package?.isOnline)}
             />
           }
         />

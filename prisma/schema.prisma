@@ -132,6 +132,8 @@ model Package {
   deliverables   String?
   active         Boolean   @default(true)
   onlineBookable Boolean   @default(true)
+  // Rencontre en visioconférence : pas d'adresse, lien Google Meet généré.
+  isOnline       Boolean   @default(false)
   sortOrder      Int       @default(0)
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
@@ -168,6 +170,8 @@ model Booking {
   source          BookingSource @default(MANUAL)
   notes           String?
   googleEventId   String?
+  // Lien Google Meet (rencontres en ligne), renseigné à la création de l'événement Google.
+  meetUrl         String?
   reminderSentAt  DateTime?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt

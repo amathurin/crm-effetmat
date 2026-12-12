@@ -14,6 +14,7 @@ import { BookingSteps } from "../steps";
 import { BookingFlow } from "./booking-flow";
 import { PackageAside } from "@/components/package-aside";
 import { DateTime } from "luxon";
+import { ONLINE_ADDRESS } from "@/lib/online";
 
 export default async function ReserverPackagePage({
   params,
@@ -37,7 +38,8 @@ export default async function ReserverPackagePage({
   const pkg = await prisma.package.findUnique({ where: { id: packageId } });
   if (!pkg || !pkg.active || !pkg.onlineBookable) notFound();
 
-  const propertyAddress = adresse?.trim() || null;
+  // Rencontre en ligne : pas d'étape adresse, on passe directement à l'horaire.
+  const propertyAddress = pkg.isOnline ? ONLINE_ADDRESS : adresse?.trim() || null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -142,7 +144,7 @@ async function AvailabilitySection({
   const { days } = await getAvailability({
     durationMin: pkg.durationMin,
     bufferMin: pkg.bufferMin,
-    propertyAddress,
+    propertyAddress: pkg.isOnline ? null : propertyAddress,
   });
 
   return (
@@ -150,6 +152,7 @@ async function AvailabilitySection({
       packageId={pkg.id}
       packageName={pkg.name}
       propertyAddress={propertyAddress}
+      online={pkg.isOnline}
       days={days}
       today={DateTime.now().setZone(tz).toFormat("yyyy-MM-dd")}
       aside={
@@ -158,9 +161,14 @@ async function AvailabilitySection({
           color={pkg.color}
           description={pkg.description}
           durationMin={pkg.durationMin}
-          price={`${formatCents(pkg.priceCents)}${taxes ? " + taxes" : ""}`}
+          price={
+            pkg.priceCents > 0
+              ? `${formatCents(pkg.priceCents)}${taxes ? " + taxes" : ""}`
+              : undefined
+          }
           address={propertyAddress}
-          changeHref={`/reserver/${pkg.id}`}
+          online={pkg.isOnline}
+          changeHref={pkg.isOnline ? undefined : `/reserver/${pkg.id}`}
         />
       }
     />

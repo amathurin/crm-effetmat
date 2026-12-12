@@ -17,6 +17,7 @@ export function BookingFlow({
   packageId,
   packageName,
   propertyAddress,
+  online = false,
   days,
   aside,
   today,
@@ -24,6 +25,7 @@ export function BookingFlow({
   packageId: string;
   packageName: string;
   propertyAddress: string;
+  online?: boolean;
   days: DaySlots[];
   aside?: React.ReactNode;
   today?: string;
@@ -53,7 +55,7 @@ export function BookingFlow({
   if (!selected) {
     return (
       <div className="flex flex-col gap-5">
-        <BookingSteps current={3} />
+        <BookingSteps current={3} online={online} />
         <SlotCalendar
           days={days}
           aside={aside}
@@ -68,7 +70,7 @@ export function BookingFlow({
 
   return (
     <div className="flex flex-col gap-4">
-      <BookingSteps current={4} />
+      <BookingSteps current={4} online={online} />
       <button
         type="button"
         onClick={() => setSelected(null)}
@@ -113,7 +115,11 @@ export function BookingFlow({
           <Textarea
             id="notes"
             name="notes"
-            placeholder="Type de propriété, superficie, code d'accès, stationnement…"
+            placeholder={
+              online
+                ? "Sujet de la rencontre, vos besoins, votre entreprise…"
+                : "Type de propriété, superficie, code d'accès, stationnement…"
+            }
           />
         </Field>
 

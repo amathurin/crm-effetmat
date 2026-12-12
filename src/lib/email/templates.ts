@@ -1,3 +1,5 @@
+import { isOnlineAddress } from "@/lib/online";
+
 function esc(s: string): string {
   return s
     .replace(/&/g, "&amp;")
@@ -46,6 +48,30 @@ function manageButtons(url: string): string {
   </div>`;
 }
 
+/** Bouton « Rejoindre la rencontre » (Google Meet) pour les rencontres en ligne. */
+function meetBlock(url: string | null | undefined): string {
+  if (!url) {
+    return `<p style="font-size:14px;line-height:1.5;">Le lien Google Meet vous sera transmis avant la rencontre.</p>`;
+  }
+  return `<div style="margin:4px 0 18px;">
+    <a href="${esc(url)}" style="display:inline-block;background:#004438;color:#ffffff;text-decoration:none;padding:12px 20px;font-size:14px;font-weight:600;border-radius:8px;">Rejoindre la rencontre (Google Meet)</a>
+    <p style="font-size:12px;color:#667085;margin:8px 0 0;">${esc(url)}</p>
+  </div>`;
+}
+
+/** Ligne « Lieu » : adresse de la séance, ou Google Meet pour une rencontre en ligne. */
+function placeRow(p: { address: string; online?: boolean }) {
+  return p.online || isOnlineAddress(p.address)
+    ? { label: "Lieu", value: "En ligne (Google Meet)" }
+    : { label: "Adresse", value: p.address };
+}
+
+function placeText(p: { address: string; online?: boolean; meetUrl?: string | null }) {
+  return p.online || isOnlineAddress(p.address)
+    ? `Lieu : en ligne (Google Meet)${p.meetUrl ? ` — ${p.meetUrl}` : ""}`
+    : `Adresse : ${p.address}`;
+}
+
 type Email = { subject: string; html: string; text: string };
 
 export function bookingConfirmationEmail(p: {
@@ -57,36 +83,43 @@ export function bookingConfirmationEmail(p: {
   confirmed: boolean;
   manageUrl?: string;
   rescheduled?: boolean;
+  online?: boolean;
+  meetUrl?: string | null;
 }): Email {
+  const what = p.online ? "rencontre" : "séance";
   const subject = p.rescheduled
     ? `Rendez-vous déplacé — ${p.whenLabel}`
     : p.confirmed
-    ? `Confirmation de votre séance — ${p.whenLabel}`
+    ? `Confirmation de votre ${what} — ${p.whenLabel}`
     : `Demande de réservation reçue — ${p.whenLabel}`;
 
   const intro = p.rescheduled
     ? `Bonjour ${p.clientName}, votre rendez-vous a bien été déplacé. Voici la nouvelle date :`
     : p.confirmed
-    ? `Bonjour ${p.clientName}, votre séance est confirmée. Voici les détails :`
+    ? `Bonjour ${p.clientName}, votre ${what} est confirmée. Voici les détails :`
     : `Bonjour ${p.clientName}, votre demande a bien été reçue. Elle sera confirmée sous peu par ${p.businessName}.`;
 
   const detail = rows([
     { label: "Prestation", value: p.packageName },
     { label: "Date et heure", value: p.whenLabel },
-    { label: "Adresse", value: p.address },
+    placeRow(p),
     {
       label: "Statut",
       value: p.confirmed ? "Confirmée" : "En attente de confirmation",
     },
   ]);
 
-  const outro = p.confirmed
+  const outro = p.online
+    ? p.confirmed
+      ? `Un fichier d'agenda est joint à ce courriel. Au moment venu, cliquez simplement sur le lien Google Meet.`
+      : `Vous recevrez un second courriel dès que la rencontre sera confirmée.`
+    : p.confirmed
     ? `Un fichier d'agenda est joint à ce courriel. La facture vous sera envoyée après la séance.`
     : `Vous recevrez un second courriel dès que la séance sera confirmée.`;
 
   const html = layout(
-    p.confirmed ? "Séance confirmée" : "Demande reçue",
-    `<p style="font-size:14px;line-height:1.5;">${esc(intro)}</p>${detail}<p style="font-size:14px;line-height:1.5;color:#667085;">${esc(outro)}</p>${p.manageUrl ? manageButtons(p.manageUrl) : ""}`,
+    p.confirmed ? (p.online ? "Rencontre confirmée" : "Séance confirmée") : "Demande reçue",
+    `<p style="font-size:14px;line-height:1.5;">${esc(intro)}</p>${detail}${p.online && p.confirmed ? meetBlock(p.meetUrl) : ""}<p style="font-size:14px;line-height:1.5;color:#667085;">${esc(outro)}</p>${p.manageUrl ? manageButtons(p.manageUrl) : ""}`,
   );
 
   const text = [
@@ -94,7 +127,7 @@ export function bookingConfirmationEmail(p: {
     "",
     `Prestation : ${p.packageName}`,
     `Date et heure : ${p.whenLabel}`,
-    `Adresse : ${p.address}`,
+    placeText(p),
     `Statut : ${p.confirmed ? "Confirmée" : "En attente de confirmation"}`,
     "",
     outro,
@@ -113,25 +146,31 @@ export function bookingReminderEmail(p: {
   whenLabel: string;
   address: string;
   manageUrl?: string;
+  online?: boolean;
+  meetUrl?: string | null;
 }): Email {
-  const subject = `Rappel — séance ${p.whenLabel}`;
+  const what = p.online ? "rencontre" : "séance";
+  const subject = `Rappel — ${what} ${p.whenLabel}`;
   const detail = rows([
     { label: "Prestation", value: p.packageName },
     { label: "Date et heure", value: p.whenLabel },
-    { label: "Adresse", value: p.address },
+    placeRow(p),
   ]);
+  const tip = p.online
+    ? "Prévoyez un endroit calme; le lien Google Meet fonctionne depuis un ordinateur ou un téléphone."
+    : "Assurez-vous que la propriété soit prête (rangée, éclairée, stationnement dégagé).";
   const html = layout(
-    "Rappel de séance",
-    `<p style="font-size:14px;line-height:1.5;">Bonjour ${esc(p.clientName)}, petit rappel de votre séance avec ${esc(p.businessName)} :</p>${detail}<p style="font-size:13px;color:#667085;">Assurez-vous que la propriété soit prête (rangée, éclairée, stationnement dégagé).</p>${p.manageUrl ? manageButtons(p.manageUrl) : ""}`,
+    p.online ? "Rappel de rencontre" : "Rappel de séance",
+    `<p style="font-size:14px;line-height:1.5;">Bonjour ${esc(p.clientName)}, petit rappel de votre ${what} avec ${esc(p.businessName)} :</p>${detail}${p.online ? meetBlock(p.meetUrl) : ""}<p style="font-size:13px;color:#667085;">${esc(tip)}</p>${p.manageUrl ? manageButtons(p.manageUrl) : ""}`,
   );
   const text = [
-    `Bonjour ${p.clientName}, rappel de votre séance avec ${p.businessName} :`,
+    `Bonjour ${p.clientName}, rappel de votre ${what} avec ${p.businessName} :`,
     "",
     `Prestation : ${p.packageName}`,
     `Date et heure : ${p.whenLabel}`,
-    `Adresse : ${p.address}`,
+    placeText(p),
     "",
-    "Assurez-vous que la propriété soit prête (rangée, éclairée, stationnement dégagé).",
+    tip,
     ...(p.manageUrl ? ["", `Gérer mon rendez-vous : ${p.manageUrl}`] : []),
   ].join("\n");
   return { subject, html, text };
@@ -243,6 +282,8 @@ export function ownerBookingNotificationEmail(p: {
   notes: string | null;
   confirmed: boolean;
   bookingUrl: string;
+  online?: boolean;
+  meetUrl?: string | null;
 }): Email {
   const subject = `${p.confirmed ? "Nouvelle réservation" : "Nouvelle demande"} — ${p.clientName}, ${p.whenLabel}`;
 
@@ -252,7 +293,9 @@ export function ownerBookingNotificationEmail(p: {
     { label: "Téléphone", value: p.clientPhone ?? "—" },
     { label: "Prestation", value: p.packageName },
     { label: "Date et heure", value: p.whenLabel },
-    { label: "Adresse", value: p.address },
+    p.online
+      ? { label: "Lieu", value: p.meetUrl ?? "En ligne (Google Meet)" }
+      : { label: "Adresse", value: p.address },
     { label: "Notes", value: p.notes ?? "—" },
     {
       label: "Statut",
@@ -273,7 +316,7 @@ export function ownerBookingNotificationEmail(p: {
     `Téléphone : ${p.clientPhone ?? "—"}`,
     `Prestation : ${p.packageName}`,
     `Date et heure : ${p.whenLabel}`,
-    `Adresse : ${p.address}`,
+    placeText(p),
     `Notes : ${p.notes ?? "—"}`,
     `Statut : ${p.confirmed ? "Confirmée automatiquement" : "À confirmer"}`,
     "",
@@ -361,13 +404,13 @@ export function bookingCancelledEmail(p: {
   const detail = rows([
     { label: "Prestation", value: p.packageName },
     { label: "Date et heure", value: p.whenLabel },
-    { label: "Adresse", value: p.address },
+    placeRow(p),
   ]);
   const html = layout(
     "Rendez-vous annulé",
     `<p style="font-size:14px;line-height:1.5;">${esc(intro)}</p>${detail}<p style="font-size:14px;line-height:1.5;color:#667085;">Besoin d'une nouvelle date? <a href="${esc(p.rebookUrl)}" style="color:#004438;">Réserver une autre séance</a>.</p>`,
   );
-  const text = [intro, "", `Prestation : ${p.packageName}`, `Date et heure : ${p.whenLabel}`, `Adresse : ${p.address}`, "", `Réserver à nouveau : ${p.rebookUrl}`].join("\n");
+  const text = [intro, "", `Prestation : ${p.packageName}`, `Date et heure : ${p.whenLabel}`, placeText(p), "", `Réserver à nouveau : ${p.rebookUrl}`].join("\n");
   return { subject, html, text };
 }
 
@@ -394,7 +437,7 @@ export function ownerBookingChangedEmail(p: {
           { label: "Ancienne date", value: p.previousWhenLabel ?? "" },
           { label: "Nouvelle date", value: p.whenLabel },
         ]),
-    { label: "Adresse", value: p.address },
+    placeRow(p),
   ];
   const html = layout(
     cancelled ? "Rendez-vous annulé par le client" : "Rendez-vous déplacé par le client",

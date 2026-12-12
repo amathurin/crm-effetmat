@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clock, Globe, MapPin } from "lucide-react";
+import { Clock, Globe, MapPin, Video } from "lucide-react";
 
 /** Colonne d'infos à gauche du calendrier de réservation. */
 export function PackageAside({
@@ -10,6 +10,7 @@ export function PackageAside({
   price,
   address,
   changeHref,
+  online = false,
 }: {
   name: string;
   color?: string;
@@ -18,6 +19,8 @@ export function PackageAside({
   price?: string;
   address: string;
   changeHref?: string;
+  /** Rencontre en visioconférence : affiche Google Meet au lieu de l'adresse. */
+  online?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-4">
@@ -31,6 +34,12 @@ export function PackageAside({
           <Clock className="size-4 shrink-0 text-text-muted" /> {durationMin} min
           {price ? <span className="ml-auto font-semibold">{price}</span> : null}
         </li>
+        {online ? (
+          <li className="flex items-start gap-2">
+            <Video className="mt-0.5 size-4 shrink-0 text-text-muted" />
+            <span>Google Meet — le lien vous est envoyé par courriel</span>
+          </li>
+        ) : (
         <li className="flex items-start gap-2">
           <MapPin className="mt-0.5 size-4 shrink-0 text-text-muted" />
           <span>
@@ -45,6 +54,7 @@ export function PackageAside({
             ) : null}
           </span>
         </li>
+        )}
         <li className="flex items-center gap-2 text-text-muted">
           <Globe className="size-4 shrink-0" /> Heure du Québec (heure de l&apos;Est)
         </li>

@@ -57,7 +57,18 @@ export default async function BookingDetailPage({
       label: "Quand",
       value: `${formatDate(booking.startAt, tz)} · ${formatTimeRange(booking.startAt, booking.endAt, tz)}`,
     },
-    { label: "Propriété", value: booking.propertyAddress },
+    booking.package?.isOnline
+      ? {
+          label: "Google Meet",
+          value: booking.meetUrl ? (
+            <a href={booking.meetUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+              {booking.meetUrl}
+            </a>
+          ) : (
+            "Lien créé à la synchronisation Google Agenda"
+          ),
+        }
+      : { label: "Propriété", value: booking.propertyAddress },
     {
       label: "Prix du forfait",
       value: booking.package ? formatCents(booking.package.priceCents) : "—",

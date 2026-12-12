@@ -97,10 +97,11 @@ export async function rescheduleBookingByClient(
     booking.package?.durationMin ??
     Math.round((booking.endAt.getTime() - booking.startAt.getTime()) / 60_000);
   const bufferMin = booking.package?.bufferMin ?? settings.bufferAfterMin;
+  const online = Boolean(booking.package?.isOnline);
   const ok = await isSlotBookable(start, {
     durationMin,
     bufferMin,
-    propertyAddress: booking.propertyAddress,
+    propertyAddress: online ? null : booking.propertyAddress,
     excludeBookingId: booking.id,
   });
   if (!ok) return { error: "Ce créneau vient d'être pris. Merci d'en choisir un autre." };
@@ -119,6 +120,10 @@ export async function rescheduleBookingByClient(
     },
   });
   await syncBookingToGoogle(booking.id);
+  const meetUrl = online
+    ? (await prisma.booking.findUnique({ where: { id: booking.id }, select: { meetUrl: true } }))
+        ?.meetUrl ?? null
+    : null;
 
   const whenLabel = label(start, tz);
   const businessName = settings.businessName || "effetmat";
@@ -133,6 +138,8 @@ export async function rescheduleBookingByClient(
       confirmed,
       rescheduled: true,
       manageUrl: bookingManageUrl(booking.id),
+      online,
+      meetUrl,
     });
     await sendEmail({
       to: booking.client.email,
@@ -147,9 +154,9 @@ export async function rescheduleBookingByClient(
                   uid: `${booking.id}@crm-studio`,
                   start,
                   end,
-                  summary: `Séance — ${packageName}`,
-                  description: packageName,
-                  location: booking.propertyAddress,
+                  summary: `${online ? "Rencontre" : "Séance"} — ${packageName}`,
+                  description: meetUrl ? `${packageName}\nGoogle Meet : ${meetUrl}` : packageName,
+                  location: meetUrl ?? booking.propertyAddress,
                   organizerEmail: settings.businessEmail || undefined,
                 }),
               ).toString("base64"),

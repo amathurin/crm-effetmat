@@ -48,6 +48,8 @@ export async function GET(req: NextRequest) {
       whenLabel,
       address: b.propertyAddress,
       manageUrl: bookingManageUrl(b.id),
+      online: Boolean(b.package?.isOnline),
+      meetUrl: b.meetUrl,
     });
     try {
       const res = await sendEmail({

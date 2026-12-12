@@ -69,7 +69,7 @@ async function loadContext(target: SlotTarget, horizonDays?: number) {
         startAt: true,
         endAt: true,
         propertyAddress: true,
-        package: { select: { bufferMin: true } },
+        package: { select: { bufferMin: true, isOnline: true } },
       },
     }),
   ]);
@@ -80,7 +80,8 @@ async function loadContext(target: SlotTarget, horizonDays?: number) {
   const travelMinutesByAddress = propertyAddress
     ? await travelMinutesBatch(
         propertyAddress,
-        bookings.map((b) => b.propertyAddress),
+        // Les rencontres en ligne n'ont pas d'adresse à rejoindre.
+        bookings.filter((b) => !b.package?.isOnline).map((b) => b.propertyAddress),
       )
     : new Map<string, number>();
 
@@ -91,7 +92,9 @@ async function loadContext(target: SlotTarget, horizonDays?: number) {
   const busy = bookings.map((b) => {
     const bookedBuffer = b.package?.bufferMin ?? settings.bufferAfterMin;
     const fixedGap = Math.max(bookedBuffer, target.bufferMin);
-    const travel = travelMinutesByAddress.get(b.propertyAddress);
+    const travel = b.package?.isOnline
+      ? undefined
+      : travelMinutesByAddress.get(b.propertyAddress);
     const gapMs = Math.max(fixedGap, travel ?? 0) * 60_000;
     return {
       from: b.startAt.getTime() - gapMs,

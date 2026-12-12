@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Clock } from "lucide-react";
+import { ArrowRight, Clock, Video } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { mediaTypeLabel } from "@/lib/labels";
 import { formatCents } from "@/lib/money";
@@ -69,13 +69,23 @@ export default async function ReserverPage() {
                   <span className="inline-flex items-center gap-1">
                     <Clock className="size-3.5" /> {p.durationMin} min
                   </span>
-                  <span>{mediaTypeLabel[p.mediaType]}</span>
+                  {p.isOnline ? (
+                    <span className="inline-flex items-center gap-1">
+                      <Video className="size-3.5" /> En ligne (Google Meet)
+                    </span>
+                  ) : (
+                    <span>{mediaTypeLabel[p.mediaType]}</span>
+                  )}
                 </p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-2">
-                <span className="font-semibold text-text">
-                  {formatCents(p.priceCents)}
-                </span>
+                {p.priceCents > 0 ? (
+                  <span className="font-semibold text-text">
+                    {formatCents(p.priceCents)}
+                  </span>
+                ) : (
+                  <span className="text-sm font-medium text-text-muted">Gratuit</span>
+                )}
                 <ArrowRight className="size-4 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
               </div>
             </Link>

@@ -230,11 +230,12 @@ export async function syncBookingToGoogle(bookingId: string): Promise<void> {
       return;
     }
 
+    const online = Boolean(booking.package?.isOnline);
     const event: calendar_v3.Schema$Event = {
       summary: `${booking.status === "REQUESTED" ? "[Demande] " : ""}${booking.client.name}${
         booking.package ? ` — ${booking.package.name}` : ""
       }`,
-      location: booking.propertyAddress,
+      location: online ? (booking.meetUrl ?? undefined) : booking.propertyAddress,
       description: [
         booking.package?.name,
         booking.notes,
@@ -248,27 +249,64 @@ export async function syncBookingToGoogle(bookingId: string): Promise<void> {
       end: { dateTime: booking.endAt.toISOString(), timeZone: settings.timezone },
       status: booking.status === "REQUESTED" ? "tentative" : "confirmed",
     };
+    // Rencontre en ligne : Google génère le lien Meet (une seule fois).
+    const meetRequest: calendar_v3.Schema$ConferenceData | undefined =
+      online && !booking.meetUrl
+        ? {
+            createRequest: {
+              requestId: `meet-${booking.id}`,
+              conferenceSolutionKey: { type: "hangoutsMeet" },
+            },
+          }
+        : undefined;
+    if (online) {
+      event.attendees = [
+        { email: booking.client.email, displayName: booking.client.name },
+      ];
+    }
+    const saveMeet = async (data: calendar_v3.Schema$Event) => {
+      const url =
+        data.hangoutLink ??
+        data.conferenceData?.entryPoints?.find((e) => e.entryPointType === "video")
+          ?.uri;
+      if (online && url && url !== booking.meetUrl) {
+        await prisma.booking.update({
+          where: { id: bookingId },
+          data: { meetUrl: url },
+        });
+      }
+    };
 
     if (booking.googleEventId) {
       try {
-        await cal.events.patch({
+        const patched = await cal.events.patch({
           calendarId,
           eventId: booking.googleEventId,
-          requestBody: event,
+          requestBody: meetRequest ? { ...event, conferenceData: meetRequest } : event,
+          conferenceDataVersion: 1,
+          sendUpdates: "none",
         });
+        await saveMeet(patched.data);
         return;
       } catch {
         /* recréé ci-dessous */
       }
     }
 
-    const created = await cal.events.insert({ calendarId, requestBody: event });
+    const created = await cal.events.insert({
+      calendarId,
+      requestBody: meetRequest ? { ...event, conferenceData: meetRequest } : event,
+      conferenceDataVersion: 1,
+      // Le client reçoit déjà nos courriels : pas d'invitation Google en double.
+      sendUpdates: "none",
+    });
     if (created.data.id) {
       await prisma.booking.update({
         where: { id: bookingId },
         data: { googleEventId: created.data.id },
       });
     }
+    await saveMeet(created.data);
   } catch (err) {
     console.error("syncBookingToGoogle:", err);
   }

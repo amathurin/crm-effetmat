@@ -13,6 +13,7 @@ import { sendEmail } from "@/lib/email/send";
 import { type FormState, str, zodToFieldErrors } from "@/lib/form";
 import { bookingManageUrl } from "@/lib/booking-link";
 import { buildIcs } from "@/lib/ics";
+import { ONLINE_ADDRESS } from "@/lib/online";
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
 import { publicBookingSchema } from "@/lib/validation";
@@ -49,6 +50,7 @@ export async function createPublicBooking(
     return { error: "Cette prestation n'est plus disponible à la réservation." };
   }
 
+  const online = pkg.isOnline;
   const start = new Date(parsed.data.start);
   if (Number.isNaN(start.getTime())) {
     return { error: "Créneau invalide, veuillez en choisir un autre." };
@@ -58,7 +60,7 @@ export async function createPublicBooking(
     !(await isSlotBookable(start, {
       durationMin: pkg.durationMin,
       bufferMin: pkg.bufferMin,
-      propertyAddress: parsed.data.propertyAddress,
+      propertyAddress: online ? null : parsed.data.propertyAddress,
     }))
   ) {
     return {
@@ -68,7 +70,8 @@ export async function createPublicBooking(
   }
 
   const end = new Date(start.getTime() + pkg.durationMin * 60_000);
-  const { email, name, phone, propertyAddress, notes } = parsed.data;
+  const { email, name, phone, notes } = parsed.data;
+  const propertyAddress = online ? ONLINE_ADDRESS : parsed.data.propertyAddress;
 
   let client = await prisma.client.findFirst({
     where: { email: { equals: email, mode: "insensitive" } },
@@ -96,12 +99,23 @@ export async function createPublicBooking(
     },
   });
 
+  // Crée l'événement Google (et le lien Meet d'une rencontre en ligne).
   await syncBookingToGoogle(booking.id);
+  const meetUrl = online
+    ? (
+        await prisma.booking.findUnique({
+          where: { id: booking.id },
+          select: { meetUrl: true },
+        })
+      )?.meetUrl ?? null
+    : null;
 
   await sendBookingEmails({
     settings,
     booking: { id: booking.id },
     pkg: { name: pkg.name },
+    online,
+    meetUrl,
     start,
     end,
     confirmed,
@@ -119,6 +133,8 @@ async function sendBookingEmails(args: {
   settings: Awaited<ReturnType<typeof getSettings>>;
   booking: { id: string };
   pkg: { name: string };
+  online: boolean;
+  meetUrl: string | null;
   start: Date;
   end: Date;
   confirmed: boolean;
@@ -143,6 +159,8 @@ async function sendBookingEmails(args: {
       address: args.propertyAddress,
       confirmed: args.confirmed,
       manageUrl: bookingManageUrl(args.booking.id),
+      online: args.online,
+      meetUrl: args.meetUrl,
     });
     const attachments = args.confirmed
       ? [
@@ -153,9 +171,11 @@ async function sendBookingEmails(args: {
                 uid: `${args.booking.id}@crm-studio`,
                 start: args.start,
                 end: args.end,
-                summary: `Séance — ${args.pkg.name}`,
-                description: args.pkg.name,
-                location: args.propertyAddress,
+                summary: `${args.online ? "Rencontre" : "Séance"} — ${args.pkg.name}`,
+                description: args.meetUrl
+                  ? `${args.pkg.name}\nGoogle Meet : ${args.meetUrl}`
+                  : args.pkg.name,
+                location: args.meetUrl ?? args.propertyAddress,
                 organizerEmail: settings.businessEmail || undefined,
               }),
             ).toString("base64"),
@@ -188,6 +208,8 @@ async function sendBookingEmails(args: {
         notes: args.notes,
         confirmed: args.confirmed,
         bookingUrl: `${appUrl}/agenda/${args.booking.id}`,
+        online: args.online,
+        meetUrl: args.meetUrl,
       });
       await sendEmail({
         to: settings.businessEmail,

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarClock, CheckCircle2, Clock, MapPin } from "lucide-react";
+import { CalendarClock, CheckCircle2, Clock, MapPin, Video } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CancelForm } from "./cancel-form";
@@ -63,9 +63,22 @@ export default async function ManageBookingPage({
                 <Clock className="size-4 shrink-0 text-text-muted" /> {booking.package.durationMin} min
               </li>
             ) : null}
-            <li className="flex items-start gap-2">
-              <MapPin className="mt-0.5 size-4 shrink-0 text-text-muted" /> {booking.propertyAddress}
-            </li>
+            {booking.package?.isOnline ? (
+              <li className="flex items-start gap-2">
+                <Video className="mt-0.5 size-4 shrink-0 text-text-muted" />
+                {booking.meetUrl && active ? (
+                  <a href={booking.meetUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline">
+                    Rejoindre la rencontre (Google Meet)
+                  </a>
+                ) : (
+                  <span>En ligne (Google Meet)</span>
+                )}
+              </li>
+            ) : (
+              <li className="flex items-start gap-2">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-text-muted" /> {booking.propertyAddress}
+              </li>
+            )}
           </ul>
 
           {canChange ? (

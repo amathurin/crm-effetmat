@@ -20,6 +20,7 @@ type PackageDefaults = {
   deliverables?: string | null;
   active?: boolean;
   onlineBookable?: boolean;
+  isOnline?: boolean;
 };
 
 export function PackageForm({ pkg }: { pkg?: PackageDefaults }) {
@@ -149,6 +150,21 @@ export function PackageForm({ pkg }: { pkg?: PackageDefaults }) {
           className="size-4 accent-[var(--color-primary)]"
         />
         Réservable en ligne par les clients
+      </label>
+      <label className="flex items-start gap-2 text-sm text-text">
+        <input
+          type="checkbox"
+          name="isOnline"
+          defaultChecked={pkg?.isOnline ?? false}
+          className="mt-0.5 size-4 accent-[var(--color-primary)]"
+        />
+        <span>
+          Rencontre en ligne (Google Meet)
+          <span className="block text-xs text-text-muted">
+            Aucune adresse demandée au client; un lien Google Meet est créé dans
+            ton agenda Google et envoyé dans les courriels.
+          </span>
+        </span>
       </label>
 
       <div className="mt-2 flex gap-2">

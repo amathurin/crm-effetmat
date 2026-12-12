@@ -41,6 +41,7 @@ export const packageSchema = z.object({
   deliverables: optionalText,
   active: z.boolean().default(true),
   onlineBookable: z.boolean().default(true),
+  isOnline: z.boolean().default(false),
 });
 export type PackageInput = z.infer<typeof packageSchema>;
 

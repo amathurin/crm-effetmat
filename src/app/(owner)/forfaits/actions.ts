@@ -32,6 +32,7 @@ export async function savePackage(
     deliverables: str(formData, "deliverables"),
     active: bool(formData, "active"),
     onlineBookable: bool(formData, "onlineBookable"),
+    isOnline: bool(formData, "isOnline"),
   });
 
   if (!parsed.success) {
