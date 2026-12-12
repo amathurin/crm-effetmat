@@ -166,3 +166,38 @@
 
 /* Réservation : le calendrier (3 colonnes) a besoin de plus de largeur */
 .pt-booking:has(.bk-cal) { max-width: 1080px; }
+
+/* --- Espace client : connexion & compte ------------------------------------ */
+.pt-auth { display: flex; flex-direction: column; gap: 16px; margin: 20px 0 8px; max-width: 460px; }
+.pt-auth-h { margin: 0; color: var(--pt-green); font-size: 22px; font-weight: 800; }
+.pt-field { display: flex; flex-direction: column; gap: 6px; }
+.pt-field label { font-weight: 700; color: var(--pt-green); font-size: 14px; }
+.pt-field-input { display: flex; align-items: stretch; border: 2px solid var(--pt-green); background: #fff; }
+.pt-field-input:focus-within { outline: 3px solid var(--pt-yellow); }
+.pt-field-input input { flex: 1; min-width: 0; padding: 12px 14px; font: inherit; font-size: 16px; border: 0; outline: 0; background: transparent; color: var(--pt-ink); }
+.pt-field-toggle { border: 0; background: transparent; color: var(--pt-green); font: inherit; font-size: 13px; font-weight: 600; padding: 0 12px; cursor: pointer; }
+.pt-field small { font-size: 13px; color: #555; }
+.pt-field input[aria-invalid] { background: #fff6f6; }
+.pt-form-error { margin: 0; padding: 12px 14px; background: #fff1f1; border-left: 4px solid #c0392b; }
+.pt-auth-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 4px; }
+.pt-auth-row a { color: var(--pt-green); font-size: 14px; }
+.pt-auth-alt { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 36px 0 20px; padding: 20px 22px; background: var(--pt-mint); }
+.pt-auth-alt p { margin: 0; }
+.pt-auth-link { margin: 8px 0 24px; }
+.pt-auth-link summary { cursor: pointer; color: var(--pt-green); font-weight: 600; font-size: 14px; }
+.pt-account-nav { display: flex; align-items: center; gap: 14px; font-size: 14px; white-space: nowrap; }
+@media (max-width: 480px) { .pt-account-nav { font-size: 13px; gap: 10px; } }
+.pt-account-nav a, .pt-account-nav button { color: var(--pt-green); font: inherit; font-weight: 600; background: none; border: 0; cursor: pointer; padding: 0; text-decoration: underline; }
+.pt-account-section { margin: 32px 0; }
+.pt-account-section h2 { color: var(--pt-green); font-size: 22px; font-weight: 800; margin: 0 0 14px; }
+.pt-account-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.pt-account-head h2 { margin: 0; }
+.pt-bookings { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pt-bookings li { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 18px; background: #fff; border: 2px solid var(--pt-mint); }
+.pt-bookings li div { display: flex; flex-direction: column; gap: 2px; }
+.pt-bookings b { color: var(--pt-green); }
+.pt-bookings b::first-letter { text-transform: uppercase; }
+.pt-bookings span { font-size: 14px; color: #555; }
+.pt-bookings-actions { display: flex; gap: 14px; }
+.pt-bookings-actions a { color: var(--pt-green); font-weight: 700; font-size: 14px; }
+.pt-access:has(.pt-account-section) > * { max-width: none; }

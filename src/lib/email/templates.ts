@@ -446,3 +446,74 @@ export function ownerBookingChangedEmail(p: {
   const text = [...items.map((i) => `${i.label} : ${i.value}`), "", p.bookingUrl].join("\n");
   return { subject, html, text };
 }
+
+/** Courriel d'action de l'espace client (confirmation, réinitialisation, compte existant). */
+function accountActionEmail(p: {
+  title: string;
+  name: string;
+  lines: string[];
+  button: { label: string; url: string };
+  note: string;
+  footer: string;
+}): Pick<Email, "html" | "text"> {
+  const first = p.name.split(/\s+/)[0] || p.name;
+  const body = `<p style="font-size:14px;line-height:1.6;margin:0 0 14px;">Bonjour ${esc(first)},</p>
+    ${p.lines.map((l) => `<p style="font-size:14px;line-height:1.6;margin:0 0 14px;">${esc(l)}</p>`).join("")}
+    <p style="margin:22px 0 10px;"><a href="${esc(p.button.url)}" style="display:inline-block;background:#004438;color:#ffffff;text-decoration:none;padding:14px 22px;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;">${esc(p.button.label)}</a></p>
+    <p style="font-size:12px;color:#667085;margin:0 0 4px;">${esc(p.note)}</p>
+    <p style="font-size:12px;color:#667085;margin:0;word-break:break-all;">Lien direct : <a href="${esc(p.button.url)}" style="color:#004438;">${esc(p.button.url)}</a></p>`;
+  const html = layout(p.title, body).replace(
+    "Ce courriel a été envoyé automatiquement par le système de réservation.",
+    esc(p.footer),
+  );
+  const text = [`Bonjour ${first},`, "", ...p.lines, "", `${p.button.label} : ${p.button.url}`, "", p.note].join("\n");
+  return { html, text };
+}
+
+export function accountVerifyEmail(p: { name: string; url: string; businessName: string }): Email {
+  return {
+    subject: "Confirmez votre adresse — espace client",
+    ...accountActionEmail({
+      title: "Bienvenue dans votre espace client",
+      name: p.name,
+      lines: [
+        `Merci d'avoir créé votre compte ${p.businessName || "effetmat"}.`,
+        "Cliquez sur le bouton ci-dessous pour confirmer votre adresse courriel et accéder à vos rendez-vous et à vos fichiers.",
+      ],
+      button: { label: "Confirmer mon adresse", url: p.url },
+      note: "Ce lien est valide 3 jours. Si vous n'avez pas créé de compte, ignorez simplement ce courriel.",
+      footer: "Vous recevez ce courriel parce qu'un compte a été créé avec votre adresse.",
+    }),
+  };
+}
+
+export function accountResetEmail(p: { name: string; url: string }): Email {
+  return {
+    subject: "Réinitialiser votre mot de passe — espace client",
+    ...accountActionEmail({
+      title: "Mot de passe oublié",
+      name: p.name,
+      lines: ["Vous avez demandé à réinitialiser le mot de passe de votre espace client. Choisissez-en un nouveau avec le bouton ci-dessous."],
+      button: { label: "Choisir un nouveau mot de passe", url: p.url },
+      note: "Ce lien est valide 1 heure et ne fonctionne qu'une fois. Si vous n'avez rien demandé, ignorez ce courriel : votre mot de passe reste inchangé.",
+      footer: "Vous recevez ce courriel parce qu'une réinitialisation a été demandée pour votre adresse.",
+    }),
+  };
+}
+
+export function accountExistsEmail(p: { name: string; loginUrl: string; resetUrl: string }): Email {
+  return {
+    subject: "Vous avez déjà un compte — espace client",
+    ...accountActionEmail({
+      title: "Vous avez déjà un compte",
+      name: p.name,
+      lines: [
+        "Quelqu'un (probablement vous) a tenté de créer un compte avec cette adresse, mais un compte existe déjà.",
+        "Connectez-vous avec votre mot de passe. Vous l'avez oublié? Utilisez le lien « Mot de passe oublié » sur la page de connexion.",
+      ],
+      button: { label: "Me connecter", url: p.loginUrl },
+      note: `Mot de passe oublié : ${p.resetUrl}`,
+      footer: "Vous recevez ce courriel parce qu'une inscription a été tentée avec votre adresse.",
+    }),
+  };
+}

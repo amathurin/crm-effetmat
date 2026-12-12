@@ -108,6 +108,22 @@ model Client {
   @@index([email])
 }
 
+// Compte de l'espace client (connexion par mot de passe). Relié aux fiches
+// Client par l'adresse courriel, une fois celle-ci confirmée.
+model ClientAccount {
+  id              String    @id @default(cuid())
+  email           String    @unique // toujours en minuscules
+  name            String
+  passwordHash    String
+  emailVerifiedAt DateTime?
+  // Incrémenté à chaque changement de mot de passe : invalide les sessions et
+  // les liens de réinitialisation déjà émis.
+  sessionVersion  Int       @default(0)
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
 // ---------------------------------------------------------------------------
 // Forfaits
 // ---------------------------------------------------------------------------
