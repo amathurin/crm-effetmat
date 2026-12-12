@@ -116,6 +116,7 @@ enum MediaType {
   PHOTO
   VIDEO
   PHOTO_VIDEO
+  MEETING
 }
 
 model Package {

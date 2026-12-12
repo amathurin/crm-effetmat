@@ -57,6 +57,7 @@ export function PackageForm({ pkg }: { pkg?: PackageDefaults }) {
             <option value="PHOTO">Photo</option>
             <option value="VIDEO">Vidéo</option>
             <option value="PHOTO_VIDEO">Photo + Vidéo</option>
+            <option value="MEETING">Réunion</option>
           </Select>
         </Field>
         <Field

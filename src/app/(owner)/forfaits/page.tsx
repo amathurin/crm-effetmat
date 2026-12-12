@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus } from "lucide-react";
+import { movePackage } from "./actions";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -41,11 +42,14 @@ export default async function ForfaitsPage() {
         />
       ) : (
         <Card className="divide-y divide-border">
-          {packages.map((p) => (
-            <Link
+          {packages.map((p, i) => (
+            <div
               key={p.id}
+              className="flex items-center gap-2 pr-3 first:rounded-t-[var(--radius-card)] last:rounded-b-[var(--radius-card)] hover:bg-surface-muted"
+            >
+            <Link
               href={`/forfaits/${p.id}/modifier`}
-              className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 first:rounded-t-[var(--radius-card)] last:rounded-b-[var(--radius-card)] hover:bg-surface-muted"
+              className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3 py-4 pl-5"
             >
               <div className="flex min-w-0 items-start gap-3">
                 <span
@@ -71,6 +75,27 @@ export default async function ForfaitsPage() {
                 {formatCents(p.priceCents)}
               </span>
             </Link>
+            <div className="flex flex-col">
+              {(["up", "down"] as const).map((dir) => {
+                const disabled = dir === "up" ? i === 0 : i === packages.length - 1;
+                return (
+                  <form key={dir} action={movePackage}>
+                    <input type="hidden" name="id" value={p.id} />
+                    <input type="hidden" name="dir" value={dir} />
+                    <button
+                      type="submit"
+                      disabled={disabled}
+                      aria-label={dir === "up" ? "Monter" : "Descendre"}
+                      title={dir === "up" ? "Monter" : "Descendre"}
+                      className="rounded p-0.5 text-text-muted hover:bg-surface hover:text-text disabled:opacity-25"
+                    >
+                      {dir === "up" ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+                    </button>
+                  </form>
+                );
+              })}
+            </div>
+            </div>
           ))}
         </Card>
       )}

@@ -21,7 +21,7 @@ export const clientSchema = z.object({
 });
 export type ClientInput = z.infer<typeof clientSchema>;
 
-export const mediaTypeSchema = z.enum(["PHOTO", "VIDEO", "PHOTO_VIDEO"]);
+export const mediaTypeSchema = z.enum(["PHOTO", "VIDEO", "PHOTO_VIDEO", "MEETING"]);
 
 export const packageSchema = z.object({
   name: z.string().trim().min(1, "Le nom est requis."),

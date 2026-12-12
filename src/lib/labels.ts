@@ -32,6 +32,7 @@ export const mediaTypeLabel: Record<MediaType, string> = {
   PHOTO: "Photo",
   VIDEO: "Vidéo",
   PHOTO_VIDEO: "Photo + Vidéo",
+  MEETING: "Réunion",
 };
 
 export const invoiceStatusLabel: Record<InvoiceStatus, string> = {
