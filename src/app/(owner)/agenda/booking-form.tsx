@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AddressAutocomplete } from "@/components/address-autocomplete";
 import { useActionState, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { Field, FormError, Input, Select, Textarea } from "@/components/ui/form";
@@ -107,11 +108,11 @@ export function BookingForm({
         htmlFor="propertyAddress"
         error={fe.propertyAddress}
       >
-        <Input
+        <AddressAutocomplete
           id="propertyAddress"
           name="propertyAddress"
           defaultValue={booking?.propertyAddress ?? ""}
-          placeholder="123 rue Principale, Montréal, QC"
+          placeholder="Commencez à taper l'adresse…"
           required
         />
       </Field>

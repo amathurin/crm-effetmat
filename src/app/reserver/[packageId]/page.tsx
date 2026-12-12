@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, MapPin } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Field, Input } from "@/components/ui/form";
+import { AddressAutocomplete } from "@/components/address-autocomplete";
+import { Field } from "@/components/ui/form";
 import { getAvailability } from "@/lib/availability";
 import { mediaTypeLabel } from "@/lib/labels";
 import { formatCents } from "@/lib/money";
@@ -105,10 +106,10 @@ function AddressStep() {
         </div>
         <form className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <Field label="Adresse de la propriété" htmlFor="adresse" className="flex-1">
-            <Input
+            <AddressAutocomplete
               id="adresse"
               name="adresse"
-              placeholder="123 rue Principale, Québec, QC"
+              placeholder="Commencez à taper l'adresse…"
               required
               autoFocus
             />
