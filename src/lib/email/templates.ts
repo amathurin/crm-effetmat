@@ -36,6 +36,16 @@ function rows(items: { label: string; value: string }[]): string {
   </table>`;
 }
 
+/** Boutons « Modifier / Annuler » vers la page de gestion du rendez-vous. */
+function manageButtons(url: string): string {
+  const btn = (label: string, href: string, primary: boolean) =>
+    `<a href="${esc(href)}" style="display:inline-block;${primary ? "background:#004438;color:#ffffff;border:1px solid #004438;" : "background:#ffffff;color:#004438;border:1px solid #c9d6cf;"}text-decoration:none;padding:11px 18px;font-size:13px;font-weight:600;border-radius:8px;margin:0 8px 8px 0;">${label}</a>`;
+  return `<div style="margin:18px 0 6px;padding-top:16px;border-top:1px solid #e3e6ea;">
+    <p style="font-size:13px;color:#667085;margin:0 0 10px;">Un empêchement? Vous pouvez gérer votre rendez-vous en ligne :</p>
+    ${btn("Modifier la date", url + "/modifier", true)}${btn("Annuler", url, false)}
+  </div>`;
+}
+
 type Email = { subject: string; html: string; text: string };
 
 export function bookingConfirmationEmail(p: {
@@ -45,12 +55,18 @@ export function bookingConfirmationEmail(p: {
   whenLabel: string;
   address: string;
   confirmed: boolean;
+  manageUrl?: string;
+  rescheduled?: boolean;
 }): Email {
-  const subject = p.confirmed
+  const subject = p.rescheduled
+    ? `Rendez-vous déplacé — ${p.whenLabel}`
+    : p.confirmed
     ? `Confirmation de votre séance — ${p.whenLabel}`
     : `Demande de réservation reçue — ${p.whenLabel}`;
 
-  const intro = p.confirmed
+  const intro = p.rescheduled
+    ? `Bonjour ${p.clientName}, votre rendez-vous a bien été déplacé. Voici la nouvelle date :`
+    : p.confirmed
     ? `Bonjour ${p.clientName}, votre séance est confirmée. Voici les détails :`
     : `Bonjour ${p.clientName}, votre demande a bien été reçue. Elle sera confirmée sous peu par ${p.businessName}.`;
 
@@ -70,7 +86,7 @@ export function bookingConfirmationEmail(p: {
 
   const html = layout(
     p.confirmed ? "Séance confirmée" : "Demande reçue",
-    `<p style="font-size:14px;line-height:1.5;">${esc(intro)}</p>${detail}<p style="font-size:14px;line-height:1.5;color:#667085;">${esc(outro)}</p>`,
+    `<p style="font-size:14px;line-height:1.5;">${esc(intro)}</p>${detail}<p style="font-size:14px;line-height:1.5;color:#667085;">${esc(outro)}</p>${p.manageUrl ? manageButtons(p.manageUrl) : ""}`,
   );
 
   const text = [
@@ -82,6 +98,9 @@ export function bookingConfirmationEmail(p: {
     `Statut : ${p.confirmed ? "Confirmée" : "En attente de confirmation"}`,
     "",
     outro,
+    ...(p.manageUrl
+      ? ["", `Modifier la date : ${p.manageUrl}/modifier`, `Annuler : ${p.manageUrl}`]
+      : []),
   ].join("\n");
 
   return { subject, html, text };
@@ -93,6 +112,7 @@ export function bookingReminderEmail(p: {
   packageName: string;
   whenLabel: string;
   address: string;
+  manageUrl?: string;
 }): Email {
   const subject = `Rappel — séance ${p.whenLabel}`;
   const detail = rows([
@@ -102,7 +122,7 @@ export function bookingReminderEmail(p: {
   ]);
   const html = layout(
     "Rappel de séance",
-    `<p style="font-size:14px;line-height:1.5;">Bonjour ${esc(p.clientName)}, petit rappel de votre séance avec ${esc(p.businessName)} :</p>${detail}<p style="font-size:13px;color:#667085;">Assurez-vous que la propriété soit prête (rangée, éclairée, stationnement dégagé).</p>`,
+    `<p style="font-size:14px;line-height:1.5;">Bonjour ${esc(p.clientName)}, petit rappel de votre séance avec ${esc(p.businessName)} :</p>${detail}<p style="font-size:13px;color:#667085;">Assurez-vous que la propriété soit prête (rangée, éclairée, stationnement dégagé).</p>${p.manageUrl ? manageButtons(p.manageUrl) : ""}`,
   );
   const text = [
     `Bonjour ${p.clientName}, rappel de votre séance avec ${p.businessName} :`,
@@ -112,6 +132,7 @@ export function bookingReminderEmail(p: {
     `Adresse : ${p.address}`,
     "",
     "Assurez-vous que la propriété soit prête (rangée, éclairée, stationnement dégagé).",
+    ...(p.manageUrl ? ["", `Gérer mon rendez-vous : ${p.manageUrl}`] : []),
   ].join("\n");
   return { subject, html, text };
 }
@@ -324,5 +345,61 @@ export function clientPortalLinkEmail(p: {
     "",
     "Conservez ce courriel : ce lien vous donne accès à vos archives en tout temps.",
   ].join("\n");
+  return { subject, html, text };
+}
+
+export function bookingCancelledEmail(p: {
+  clientName: string;
+  businessName: string;
+  packageName: string;
+  whenLabel: string;
+  address: string;
+  rebookUrl: string;
+}): Email {
+  const subject = `Rendez-vous annulé — ${p.whenLabel}`;
+  const intro = `Bonjour ${p.clientName}, votre rendez-vous avec ${p.businessName} a bien été annulé.`;
+  const detail = rows([
+    { label: "Prestation", value: p.packageName },
+    { label: "Date et heure", value: p.whenLabel },
+    { label: "Adresse", value: p.address },
+  ]);
+  const html = layout(
+    "Rendez-vous annulé",
+    `<p style="font-size:14px;line-height:1.5;">${esc(intro)}</p>${detail}<p style="font-size:14px;line-height:1.5;color:#667085;">Besoin d'une nouvelle date? <a href="${esc(p.rebookUrl)}" style="color:#004438;">Réserver une autre séance</a>.</p>`,
+  );
+  const text = [intro, "", `Prestation : ${p.packageName}`, `Date et heure : ${p.whenLabel}`, `Adresse : ${p.address}`, "", `Réserver à nouveau : ${p.rebookUrl}`].join("\n");
+  return { subject, html, text };
+}
+
+export function ownerBookingChangedEmail(p: {
+  kind: "cancelled" | "rescheduled";
+  clientName: string;
+  clientEmail: string;
+  packageName: string;
+  whenLabel: string;
+  previousWhenLabel?: string;
+  address: string;
+  bookingUrl: string;
+}): Email {
+  const cancelled = p.kind === "cancelled";
+  const subject = cancelled
+    ? `Annulation par le client — ${p.clientName}, ${p.whenLabel}`
+    : `Rendez-vous déplacé par le client — ${p.clientName}, ${p.whenLabel}`;
+  const items = [
+    { label: "Client", value: `${p.clientName} (${p.clientEmail})` },
+    { label: "Prestation", value: p.packageName },
+    ...(cancelled
+      ? [{ label: "Date annulée", value: p.whenLabel }]
+      : [
+          { label: "Ancienne date", value: p.previousWhenLabel ?? "" },
+          { label: "Nouvelle date", value: p.whenLabel },
+        ]),
+    { label: "Adresse", value: p.address },
+  ];
+  const html = layout(
+    cancelled ? "Rendez-vous annulé par le client" : "Rendez-vous déplacé par le client",
+    `${rows(items)}<p style="margin:16px 0 0;"><a href="${esc(p.bookingUrl)}" style="color:#004438;font-weight:600;">Voir dans l'agenda</a></p>`,
+  );
+  const text = [...items.map((i) => `${i.label} : ${i.value}`), "", p.bookingUrl].join("\n");
   return { subject, html, text };
 }

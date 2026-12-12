@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, MapPin } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
 import { Field } from "@/components/ui/form";
@@ -12,6 +12,8 @@ import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
 import { BookingSteps } from "../steps";
 import { BookingFlow } from "./booking-flow";
+import { PackageAside } from "@/components/package-aside";
+import { DateTime } from "luxon";
 
 export default async function ReserverPackagePage({
   params,
@@ -46,6 +48,7 @@ export default async function ReserverPackagePage({
         <ArrowLeft className="size-4" /> Toutes les prestations
       </Link>
 
+      {propertyAddress ? null : (
       <div>
         <h1 className="flex items-center gap-2 text-xl font-semibold text-text">
           <span
@@ -73,11 +76,14 @@ export default async function ReserverPackagePage({
           <p className="mt-2 text-xs text-text-muted">{pkg.deliverables}</p>
         ) : null}
       </div>
+      )}
 
       {propertyAddress ? (
         <AvailabilitySection
           pkg={pkg}
           propertyAddress={propertyAddress}
+          taxes={settings.taxesEnabled}
+          tz={settings.timezone}
         />
       ) : (
         <AddressStep />
@@ -125,9 +131,13 @@ function AddressStep() {
 async function AvailabilitySection({
   pkg,
   propertyAddress,
+  taxes,
+  tz,
 }: {
   pkg: Awaited<ReturnType<typeof prisma.package.findUniqueOrThrow>>;
   propertyAddress: string;
+  taxes: boolean;
+  tz: string;
 }) {
   const { days } = await getAvailability({
     durationMin: pkg.durationMin,
@@ -136,27 +146,23 @@ async function AvailabilitySection({
   });
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-card)] border border-border bg-surface-muted px-4 py-2.5">
-        <p className="flex items-center gap-2 text-sm text-text">
-          <MapPin className="size-4 shrink-0 text-text-muted" />
-          {propertyAddress}
-        </p>
-        <Link
-          href={`/reserver/${pkg.id}`}
-          className={buttonVariants({ variant: "ghost", size: "sm" })}
-        >
-          Modifier
-        </Link>
-      </div>
-
-      <BookingFlow
-        packageId={pkg.id}
-        packageName={pkg.name}
-        durationMin={pkg.durationMin}
-        propertyAddress={propertyAddress}
-        days={days}
-      />
-    </div>
+    <BookingFlow
+      packageId={pkg.id}
+      packageName={pkg.name}
+      propertyAddress={propertyAddress}
+      days={days}
+      today={DateTime.now().setZone(tz).toFormat("yyyy-MM-dd")}
+      aside={
+        <PackageAside
+          name={pkg.name}
+          color={pkg.color}
+          description={pkg.description}
+          durationMin={pkg.durationMin}
+          price={`${formatCents(pkg.priceCents)}${taxes ? " + taxes" : ""}`}
+          address={propertyAddress}
+          changeHref={`/reserver/${pkg.id}`}
+        />
+      }
+    />
   );
 }

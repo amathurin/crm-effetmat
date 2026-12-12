@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useState } from "react";
 import { ArrowLeft, CalendarX } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field, FormError, Input, Textarea } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { SlotCalendar } from "@/components/slot-calendar";
 import type { DaySlots } from "@/lib/availability";
 import { EMPTY_FORM_STATE, type FormState } from "@/lib/form";
 import { createPublicBooking } from "../actions";
@@ -16,26 +16,22 @@ type SelectedSlot = { start: string; dayLabel: string; timeLabel: string };
 export function BookingFlow({
   packageId,
   packageName,
-  durationMin,
   propertyAddress,
   days,
+  aside,
+  today,
 }: {
   packageId: string;
   packageName: string;
-  durationMin: number;
   propertyAddress: string;
   days: DaySlots[];
+  aside?: React.ReactNode;
+  today?: string;
 }) {
   const [selected, setSelected] = useState<SelectedSlot | null>(null);
-  const [showAll, setShowAll] = useState(false);
   const [state, action] = useActionState<FormState, FormData>(
     createPublicBooking,
     EMPTY_FORM_STATE,
-  );
-
-  const visibleDays = useMemo(
-    () => (showAll ? days : days.slice(0, 7)),
-    [days, showAll],
   );
 
   if (days.length === 0) {
@@ -58,44 +54,14 @@ export function BookingFlow({
     return (
       <div className="flex flex-col gap-5">
         <BookingSteps current={3} />
-        <p className="text-sm text-text-muted">
-          Séance de {durationMin} minutes. Choisissez un créneau :
-        </p>
-        {visibleDays.map((day) => (
-          <div key={day.date}>
-            <p className="mb-2 text-sm font-medium capitalize text-text">
-              {day.label}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {day.slots.map((slot) => (
-                <button
-                  key={slot.start}
-                  type="button"
-                  onClick={() =>
-                    setSelected({
-                      start: slot.start,
-                      dayLabel: day.label,
-                      timeLabel: slot.label,
-                    })
-                  }
-                  className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
-                >
-                  {slot.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-        {!showAll && days.length > 7 ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            className="self-start"
-            onClick={() => setShowAll(true)}
-          >
-            Voir plus de dates
-          </Button>
-        ) : null}
+        <SlotCalendar
+          days={days}
+          aside={aside}
+          today={today}
+          onPick={(slot, day) =>
+            setSelected({ start: slot.start, dayLabel: day.label, timeLabel: slot.label })
+          }
+        />
       </div>
     );
   }

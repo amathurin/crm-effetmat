@@ -26,6 +26,8 @@ export type SlotTarget = {
   bufferMin: number;
   /** Adresse de la propriété — permet d'ajuster le battement au trajet réel. */
   propertyAddress?: string | null;
+  /** Réservation à ignorer (déplacement d'un rendez-vous existant). */
+  excludeBookingId?: string;
 };
 
 type Window = { start: number; end: number }; // minutes depuis minuit
@@ -59,6 +61,7 @@ async function loadContext(target: SlotTarget, horizonDays?: number) {
     prisma.booking.findMany({
       where: {
         status: { in: ["REQUESTED", "CONFIRMED"] },
+        ...(target.excludeBookingId ? { id: { not: target.excludeBookingId } } : {}),
         endAt: { gte: earliest.toUTC().toJSDate() },
         startAt: { lte: rangeEnd.toUTC().toJSDate() },
       },

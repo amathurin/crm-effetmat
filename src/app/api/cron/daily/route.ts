@@ -1,6 +1,7 @@
 import { DateTime } from "luxon";
 import type { NextRequest } from "next/server";
 import { bookingReminderEmail } from "@/lib/email/templates";
+import { bookingManageUrl } from "@/lib/booking-link";
 import { sendEmail } from "@/lib/email/send";
 import { dunOverdueInvoices } from "@/lib/invoice";
 import { prisma } from "@/lib/prisma";
@@ -46,6 +47,7 @@ export async function GET(req: NextRequest) {
       packageName: b.package?.name ?? "votre séance",
       whenLabel,
       address: b.propertyAddress,
+      manageUrl: bookingManageUrl(b.id),
     });
     try {
       const res = await sendEmail({

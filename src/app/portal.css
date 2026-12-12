@@ -163,3 +163,6 @@
 .pt-access-done h2 { margin: 0 0 6px; color: var(--pt-green); font-size: 20px; }
 .pt-access-done p { margin: 0; }
 .pt-access-help { font-size: 14px; color: #555; }
+
+/* Réservation : le calendrier (3 colonnes) a besoin de plus de largeur */
+.pt-booking:has(.bk-cal) { max-width: 1080px; }

@@ -11,6 +11,7 @@ import {
 } from "@/lib/email/templates";
 import { sendEmail } from "@/lib/email/send";
 import { type FormState, str, zodToFieldErrors } from "@/lib/form";
+import { bookingManageUrl } from "@/lib/booking-link";
 import { buildIcs } from "@/lib/ics";
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
@@ -141,6 +142,7 @@ async function sendBookingEmails(args: {
       whenLabel,
       address: args.propertyAddress,
       confirmed: args.confirmed,
+      manageUrl: bookingManageUrl(args.booking.id),
     });
     const attachments = args.confirmed
       ? [
